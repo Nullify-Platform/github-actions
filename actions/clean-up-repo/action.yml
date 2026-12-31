@@ -35,8 +35,8 @@ runs:
       uses: actions/stale@v10.4.0
       with:
         repo-token: ${{ inputs.token }}
-        stale-issue-message: 'This issue is stale because it has been open ${{ inputs.days-before-pr-stale }} days with no activity. Remove stale label or comment or this will be closed in ${{ inputs.days-before-pr-delete }} days'
-        stale-pr-message: 'This PR is stale because it has been open ${{ inputs.days-before-pr-stale }} days with no activity. Remove stale label or comment or this will be closed in ${{ inputs.days-before-pr-delete }} days'
+        stale-issue-message: 'This issue is stale because it has been open ${{ inputs.days-before-pr-stale }} days with no activity. Remove stale label or comment or this will be closed in ${{ inputs.days-before-issue-close }} days'
+        stale-pr-message: 'This PR is stale because it has been open ${{ inputs.days-before-pr-stale }} days with no activity. Remove stale label or comment or this will be closed in ${{ inputs.days-before-pr-close }} days'
         close-issue-message: 'This issue was closed due to inactivity.'
         close-pr-message: 'This PR was closed due to inactivity.'
         days-before-stale: ${{ inputs.days-before-pr-stale }}
@@ -53,7 +53,7 @@ runs:
     - name: Print stale/closed Issues and PRs
       shell: bash
       env:
-        ISSUES_PRS: ${{ join(steps.cleanup_issues_prs.outputs.*, ',') }}
+        ISSUES_PRS: ${{ join(steps.stale_issues_prs.outputs.*, ',') }}
       run: |
         echo "${ISSUES_PRS}"
         if [ -f "${GITHUB_STEP_SUMMARY}" ]; then
