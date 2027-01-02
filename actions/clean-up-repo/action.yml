@@ -35,8 +35,20 @@ runs:
       uses: actions/stale@v10.4.0
       with:
         repo-token: ${{ inputs.token }}
-        stale-issue-message: 'This issue is stale because it has been open ${{ inputs.days-before-pr-stale }} days with no activity. Remove stale label or comment or this will be closed in ${{ inputs.days-before-pr-delete }} days'
-        stale-pr-message: 'This PR is stale because it has been open ${{ inputs.days-before-pr-stale }} days with no activity. Remove stale label or comment or this will be closed in ${{ inputs.days-before-pr-delete }} days'
+        stale-issue-message: >-
+          This issue has been inactive for ${{ inputs.days-before-pr-stale }} days.
+          Comment or remove the stale label to mark it active.
+          ${{ inputs.days-before-issue-close == '-1' && 'Automatic closure is disabled.' ||
+              inputs.days-before-issue-close == '0' && 'It is eligible for immediate closure.' ||
+              inputs.days-before-issue-close == '1' && 'It may be closed after 1 more day of inactivity.' ||
+              format('It may be closed after {0} more days of inactivity.', inputs.days-before-issue-close) }}
+        stale-pr-message: >-
+          This PR has been inactive for ${{ inputs.days-before-pr-stale }} days.
+          Comment or remove the stale label to mark it active.
+          ${{ inputs.days-before-pr-close == '-1' && 'Automatic closure is disabled.' ||
+              inputs.days-before-pr-close == '0' && 'It is eligible for immediate closure.' ||
+              inputs.days-before-pr-close == '1' && 'It may be closed after 1 more day of inactivity.' ||
+              format('It may be closed after {0} more days of inactivity.', inputs.days-before-pr-close) }}
         close-issue-message: 'This issue was closed due to inactivity.'
         close-pr-message: 'This PR was closed due to inactivity.'
         days-before-stale: ${{ inputs.days-before-pr-stale }}
@@ -53,7 +65,9 @@ runs:
     - name: Print stale/closed Issues and PRs
       shell: bash
       env:
-        ISSUES_PRS: ${{ join(steps.cleanup_issues_prs.outputs.*, ',') }}
+        ISSUES_PRS: |-
+          - Marked stale (issue and PR numbers) ${{ join(fromJSON(steps.stale_issues_prs.outputs.staled-issues-prs || '[]').*.number, ', ') || 'none' }}
+          - Closed (issue and PR numbers) ${{ join(fromJSON(steps.stale_issues_prs.outputs.closed-issues-prs || '[]').*.number, ', ') || 'none' }}
       run: |
         echo "${ISSUES_PRS}"
         if [ -f "${GITHUB_STEP_SUMMARY}" ]; then
